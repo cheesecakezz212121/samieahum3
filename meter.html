@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنبيه الأمان - Hosseini Office</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root { --primary: #10b981; --danger: #ef4444; --dark: #0f172a; --card: #1e293b; }
+        body { font-family: 'Cairo', sans-serif; background: var(--dark); color: white; margin: 0; padding: 20px; display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; text-align: center; }
+        
+        /* الدائرة النابضة */
+        .radar-circle {
+            width: 150px; height: 150px;
+            background: var(--card);
+            border: 5px solid var(--primary);
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            margin-bottom: 30px;
+            transition: 0.3s;
+            position: relative;
+        }
+
+        .radar-circle i { font-size: 70px; color: var(--primary); }
+
+        /* الألوان عند وجود صوت عالي */
+        .active-danger { border-color: var(--danger) !important; background: rgba(239, 68, 68, 0.2); animation: pulse 0.5s infinite; }
+        .active-danger i { color: var(--danger) !important; transform: scale(1.2); }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .info-text { font-size: 1.2rem; margin-bottom: 40px; line-height: 1.6; }
+        .start-btn { background: var(--primary); color: white; border: none; padding: 15px 40px; border-radius: 50px; font-weight: bold; cursor: pointer; font-family: 'Cairo'; font-size: 1.1rem; box-shadow: 0 5px 15px rgba(16, 185, 129, 0.4); }
+    </style>
+</head>
+<body>
+
+    <div style="position: absolute; top: 20px; right: 20px;">
+        <a href="index.html" style="color: white; text-decoration: none; font-size: 30px;">×</a>
+    </div>
+
+    <div class="radar-circle" id="radar">
+        <i class="material-icons" id="icon">graphic_eq</i>
+    </div>
+
+    <div class="info-text">
+        <strong id="status">مساعد الأمان متوقف</strong><br>
+        <small id="sub-status" style="opacity: 0.7;">سيهتز الموبايل عند اكتشاف أصوات قوية حولك</small>
+    </div>
+
+    <button class="start-btn" id="activateBtn">تفعيل المساعد الآن</button>
+
+    <script>
+        const btn = document.getElementById('activateBtn');
+        const radar = document.getElementById('radar');
+        const icon = document.getElementById('icon');
+        const status = document.getElementById('status');
+
+        btn.onclick = async () => {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                const audioContext = new AudioContext();
+                const source = audioContext.createMediaStreamSource(stream);
+                const analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                source.connect(analyser);
+
+                const dataArray = new Uint8Array(analyser.frequencyBinCount);
+                btn.style.display = 'none';
+                status.innerText = "المساعد يعمل.. أنا أسمعك الآن";
+
+                function detect() {
+                    analyser.getByteFrequencyData(dataArray);
+                    let sum = 0;
+                    for(let i=0; i<dataArray.length; i++) sum += dataArray[i];
+                    let volume = sum / dataArray.length;
+
+                    if (volume > 50) { // لو الصوت عالي
+                        radar.classList.add('active-danger');
+                        icon.innerText = "notification_important";
+                        if(navigator.vibrate) navigator.vibrate(200);
+                        status.innerText = "⚠️ تنبيه: صوت عالٍ جداً!";
+                        status.style.color = "#ef4444";
+                    } else {
+                        radar.classList.remove('active-danger');
+                        icon.innerText = "graphic_eq";
+                        status.innerText = "المحيط هادئ وآمن";
+                        status.style.color = "#10b981";
+                    }
+                    requestAnimationFrame(detect);
+                }
+                detect();
+            } catch (err) {
+                alert("برجاء السماح بالوصول للميكروفون من إعدادات المتصفح");
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>كيف تشعر؟ - Hosseini Office</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root { --primary: #10b981; --accent: #3b82f6; --dark: #0f172a; --card: #1e293b; }
+        body { font-family: 'Cairo', sans-serif; background: var(--dark); color: white; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 100vh; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .close-btn { color: white; text-decoration: none; font-size: 24px; }
+
+        .content-scroll { overflow-y: auto; flex-grow: 1; padding-bottom: 20px; scrollbar-width: none; }
+        .content-scroll::-webkit-scrollbar { display: none; }
+
+        .section-title { color: var(--accent); margin: 20px 0 15px 0; border-right: 4px solid var(--accent); padding-right: 10px; font-size: 1.3rem; font-weight: bold; }
+
+        .keyboard-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+
+        .key-btn {
+            background: var(--card);
+            border-radius: 25px;
+            padding: 25px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s;
+            min-height: 200px;
+            border: 2px solid rgba(255,255,255,0.05);
+        }
+        .key-btn:active { transform: scale(0.95); }
+
+        /* الأيقونات الملونة والعملاقة */
+        .material-icons { font-size: 85px; margin-bottom: 15px; text-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+
+        /* ألوان المشاعر */
+        .happy .material-icons { color: #fbce01; } /* أصفر للفرح */
+        .sad .material-icons { color: #60a5fa; }   /* أزرق للحزن */
+        .angry .material-icons { color: #f87171; } /* أحمر للغضب */
+        .tired .material-icons { color: #a8a29e; } /* رمادي للتعب */
+        .love .material-icons { color: #f472b6; }  /* وردي للحب */
+        .scared .material-icons { color: #a78bfa; }/* بنفسجي للخوف */
+
+        .key-btn span { font-size: 18px; font-weight: bold; color: #fff; }
+        .play-hint { font-size: 12px; color: rgba(255,255,255,0.6); margin-top: 10px; display: flex; align-items: center; gap: 5px; }
+        .play-hint .material-icons { font-size: 16px; margin: 0; color: var(--primary); text-shadow: none; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0; font-size: 1.3rem;">بماذا تشعر الآن؟</h2>
+        <a href="index.html" class="close-btn">×</a>
+    </div>
+
+    <div class="content-scroll">
+        <div class="section-title">المشاعر الأساسية 😊</div>
+        <div class="keyboard-grid">
+            
+            <div class="key-btn happy" onclick="play('f_happy.mp3')">
+                <span class="material-icons">sentiment_very_satisfied</span>
+                <span>أنا سعيد</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+
+            <div class="key-btn sad" onclick="play('f_sad.mp3')">
+                <span class="material-icons">sentiment_very_dissatisfied</span>
+                <span>أنا حزين</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+
+            <div class="key-btn tired" onclick="play('f_tired.mp3')">
+                <span class="material-icons">sick</span>
+                <span>أنا متعب</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+
+            <div class="key-btn angry" onclick="play('f_angry.mp3')">
+                <span class="material-icons">mood_bad</span>
+                <span>أنا غاضب</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+
+            <div class="key-btn love" onclick="play('f_love.mp3')">
+                <span class="material-icons">favorite</span>
+                <span>أحبك / أحب هذا</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+
+            <div class="key-btn scared" onclick="play('f_scared.mp3')">
+                <span class="material-icons">fears</span>
+                <span>أنا خائف</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        function play(file) {
+            // المسار الصوتي داخل فولدر audio
+            const audio = new Audio('audio/' + file);
+            audio.play().catch(e => {
+                alert("برجاء تسجيل صوتك وحفظه باسم: " + file + " داخل فولدر audio ليشتغل الصوت.");
+            });
+            if(navigator.vibrate) navigator.vibrate(60);
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الأمور الحياتية - Hosseini Office</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    
+    <style>
+        :root { --primary: #10b981; --accent: #3b82f6; --dark: #0f172a; --card: #1e293b; }
+        body { font-family: 'Cairo', sans-serif; background: var(--dark); color: white; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 100vh; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .close-btn { color: white; text-decoration: none; font-size: 24px; }
+
+        .content-scroll { overflow-y: auto; flex-grow: 1; padding-bottom: 20px; scrollbar-width: none; }
+        .content-scroll::-webkit-scrollbar { display: none; }
+
+        .section-title { 
+            color: var(--accent); 
+            margin: 25px 0 12px 0; 
+            border-right: 4px solid var(--accent); 
+            padding-right: 10px; 
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        /* شبكة الكروت الطولية المحسنة جداً */
+        .keyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); /* كرتين في الصف للوضوح */
+            gap: 20px; /* زيادة التباعد قليلاً */
+        }
+
+        .key-btn {
+            background: var(--card);
+            border: 2px solid rgba(255,255,255,0.05); /* زيادة سمك الإطار قليلاً */
+            border-radius: 25px;
+            padding: 25px 15px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            min-height: 220px; /* زيادة الارتفاع الطولي المريح */
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        /* تأثير النبض الملون عند الضغط */
+        .key-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* تنسيق الأيقونات (العملاقة والملونة) */
+        .material-icons {
+            font-size: 80px; /* حجم كبير جداً */
+            margin-bottom: 20px;
+            text-shadow: 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        /* تخصيص الألوان لكل أيقونة بناءً على الفئة */
+        /* فئة المنزل (الماء أزرق، الطعام برتقالي محمر، النوم أزرق غامق، الحمام رمادي) */
+        .water .material-icons { color: #38bdf8; }
+        .food .material-icons { color: #f97316; }
+        .sleep .material-icons { color: #818cf8; }
+        .bathroom .material-icons { color: #94a3b8; }
+
+        /* فئة المستشفى (الطبيب أخضر فاتح، الألم أحمر ناري، الدواء أرجواني) */
+        .doctor .material-icons { color: #4ade80; }
+        .pain .material-icons { color: #ef4444; }
+        .medicine .material-icons { color: #a78bfa; }
+
+        /* فئة الشارع (العبور أصفر كناري، التاكسي برتقالي فاتح) */
+        .cross .material-icons { color: #fbbf24; }
+        .taxi .material-icons { color: #fb923c; }
+
+        /* فئة المدرسة (القلم أصفر، الفهم ذهبي لامع) */
+        .pen .material-icons { color: #facc15; }
+        .understand .material-icons { color: #fcd34d; }
+
+        .key-btn span { 
+            font-size: 18px; /* تكبير الخط قليلاً */
+            font-weight: bold; 
+            text-align: center;
+            color: #fff;
+            line-height: 1.3;
+        }
+
+        .play-hint {
+            font-size: 12px;
+            color: rgba(255,255,255,0.7);
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .play-hint .material-icons {
+            font-size: 16px;
+            color: var(--accent);
+            margin: 0;
+            text-shadow: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0; font-size: 1.3rem;">Hosseini AI - الأمور الحياتية</h2>
+        <a href="index.html" class="close-btn">×</a>
+    </div>
+
+    <div class="content-scroll">
+        
+        <div class="section-title">في المنزل 🏠</div>
+        <div class="keyboard-grid">
+            <div class="key-btn water" onclick="play('h_water.mp3')">
+                <span class="material-icons">water_drop</span>
+                <span>أريد شرب الماء</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn food" onclick="play('h_food.mp3')">
+                <span class="material-icons">restaurant</span>
+                <span>أنا جائع جداً</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn sleep" onclick="play('h_sleep.mp3')">
+                <span class="material-icons">bedtime</span>
+                <span>أريد الذهاب للنوم</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn bathroom" onclick="play('h_bathroom.mp3')">
+                <span class="material-icons">wc</span>
+                <span>أين دورة المياه؟</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+        </div>
+
+        <div class="section-title">في المستشفى 🏥</div>
+        <div class="keyboard-grid">
+            <div class="key-btn doctor" onclick="play('m_doctor.mp3')">
+                <span class="material-icons">health_and_safety</span>
+                <span>أريد رؤية الطبيب</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn pain" onclick="play('m_pain.mp3')">
+                <span class="material-icons">thermostat</span>
+                <span>أشعر بألم شديد</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn medicine" onclick="play('m_medicine.mp3')">
+                <span class="material-icons">vaccines</span>
+                <span>أريد أخذ الدواء</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+        </div>
+
+        <div class="section-title">في الشارع 🛣️</div>
+        <div class="keyboard-grid">
+            <div class="key-btn cross" onclick="play('r_cross.mp3')">
+                <span class="material-icons">add_road</span>
+                <span>ساعدني في العبور</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn taxi" onclick="play('r_taxi.mp3')">
+                <span class="material-icons">local_taxi</span>
+                <span>اطلب لي تاكسي</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+        </div>
+
+        <div class="section-title">في المدرسة 🏫</div>
+        <div class="keyboard-grid">
+            <div class="key-btn pen" onclick="play('s_pen.mp3')">
+                <span class="material-icons">edit_note</span>
+                <span>أريد قلماً وورقة</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+            <div class="key-btn understand" onclick="play('s_understand.mp3')">
+                <span class="material-icons">lightbulb</span>
+                <span>أنا أفهم الدرس</span>
+                <div class="play-hint"><span class="material-icons">volume_up</span> استماع</div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function play(file) {
+            const audio = new Audio('audio/' + file);
+            audio.play().catch(e => {
+                // تنبيه لو الملف لسه مش موجود
+                alert("ملف الصوت 'audio/" + file + "' غير موجود. يرجى تسجيله ووضعه في الفولدر.");
+            });
+            // اهتزاز الموبايل عند الضغط
+            if(navigator.vibrate) navigator.vibrate(70); // زيادة شدة الاهتزاز قليلاً
+        }
+    </script>
+</body>
+</html>

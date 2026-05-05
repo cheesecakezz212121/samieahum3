@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تواصل معي - Hosseini Office</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+    <style>
+        :root { --primary: #10b981; --accent: #3b82f6; --dark: #0f172a; --card: #1e293b; }
+        body { font-family: 'Cairo', sans-serif; background: var(--dark); color: white; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 100vh; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .close-btn { color: white; text-decoration: none; font-size: 24px; }
+
+        .keyboard-grid {
+            display: grid;
+            grid-template-columns: 1fr; /* كرت واحد عريض في الصف لسهولة الضغط */
+            gap: 15px;
+            overflow-y: auto;
+        }
+
+        .key-btn {
+            background: var(--card);
+            border: 2px solid rgba(255,255,255,0.05);
+            border-radius: 25px;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .key-btn:active { transform: scale(0.98); background: #2d3748; }
+
+        .material-icons { font-size: 60px; }
+
+        /* ألوان الأيقونات */
+        .call .material-icons { color: #4ade80; } /* أخضر للنداء */
+        .thank .material-icons { color: #facc15; } /* أصفر للشكر */
+        .help .material-icons { color: #f87171; } /* أحمر للطوارئ */
+        .info .material-icons { color: #60a5fa; } /* أزرق للمعلومات */
+
+        .text-group { text-align: right; }
+        .text-group b { font-size: 20px; display: block; margin-bottom: 5px; }
+        .text-group span { font-size: 14px; opacity: 0.7; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0; font-size: 1.3rem;">تواصل معي ⚡</h2>
+        <a href="index.html" class="close-btn">×</a>
+    </div>
+
+    <div class="keyboard-grid">
+        
+        <div class="key-btn call" onclick="action('f_call.mp3', 'جاري لفت الانتباه...')">
+            <span class="material-icons">campaign</span>
+            <div class="text-group">
+                <b>لو سمحت انتبه لي</b>
+                <span>يستخدم لمناداة شخص قريب</span>
+            </div>
+        </div>
+
+        <div class="key-btn thank" onclick="action('f_thanks.mp3', 'شكراً لك')">
+            <span class="material-icons">volunteer_activism</span>
+            <div class="text-group">
+                <b>شكراً جزيلاً</b>
+                <span>للتعبير عن الامتنان بسرعة</span>
+            </div>
+        </div>
+
+        <div class="key-btn help" onclick="action('f_emergency.mp3', 'طلب مساعدة طارئة!')">
+            <span class="material-icons">emergency</span>
+            <div class="text-group">
+                <b>أنا في حالة طوارئ</b>
+                <span>طلب مساعدة فورية من الناس</span>
+            </div>
+        </div>
+
+        <div class="key-btn info" onclick="action('f_intro.mp3', 'أنا مستخدم التطبيق')">
+            <span class="material-icons">badge</span>
+            <div class="text-group">
+                <b>عن هويتي</b>
+                <span>أنا أستخدم لغة الإشارة للتواصل</span>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function action(audioFile, message) {
+            // 1. تشغيل الصوت
+            const audio = new Audio('audio/' + audioFile);
+            audio.play().catch(e => console.log("الصوت قيد التسجيل..."));
+
+            // 2. اهتزاز قوي
+            if(navigator.vibrate) navigator.vibrate([100, 50, 100, 50, 300]);
+
+            // 3. تنبيه بصري بسيط
+            console.log(message);
+        }
+    </script>
+</body>
+</html>

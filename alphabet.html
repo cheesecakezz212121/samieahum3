@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تحدث بالإشارة</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root { --primary: #10b981; --accent: #3b82f6; --dark: #0f172a; --card: #1e293b; }
+        body { font-family: 'Cairo', sans-serif; background: var(--dark); color: white; margin: 0; padding: 15px; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+        .close-btn { color: white; text-decoration: none; font-size: 24px; }
+
+        /* منطقة عرض النص المجمع */
+        .display-area {
+            background: rgba(30, 41, 59, 0.9);
+            border: 2px solid var(--accent);
+            border-radius: 15px;
+            padding: 15px;
+            min-height: 50px;
+            margin-bottom: 15px;
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--primary);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+            overflow: hidden; /* لمنع ظهور شريط التمرير */
+        }
+
+        /* شبكة الأزرار - Grid احترافي */
+        .keyboard-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr); /* 3 أعمدة */
+            gap: 12px;
+            overflow-y: auto;
+            flex-grow: 1;
+            padding: 5px;
+        }
+
+        .key-btn {
+            background: var(--card);
+            border: 1px solid rgba(255,255,255,0.1);
+            border-radius: 15px;
+            padding: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative; /* لإضافة أيقونة Play */
+        }
+        .key-btn:active { background: var(--accent); transform: scale(0.95); }
+
+        /* تنسيق عنصر الفيديو */
+        .key-btn video {
+            width: 100%;
+            height: 90px; /* زيادة الطول قليلاً للوضوح */
+            object-fit: cover;
+            border-radius: 10px;
+            background: #000;
+            margin-bottom: 5px;
+            display: block; /* لضمان الظهور */
+        }
+
+        /* أيقونة Play */
+        .play-icon {
+            position: absolute;
+            top: 45px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 30px;
+            color: rgba(255,255,255,0.7);
+            pointer-events: none;
+            display: block; /* تظهر في البداية */
+        }
+
+        .key-btn span { font-size: 16px; font-weight: bold; color: #fff; }
+
+        /* منطقة التحكم السفلى */
+        .controls { margin-top: 15px; display: flex; flex-direction: column; gap: 10px; }
+        .btn { padding: 15px; border-radius: 12px; border: none; font-family: 'Cairo'; font-weight: bold; font-size: 16px; cursor: pointer; }
+        .btn-space { background: #4b5563; color: white; }
+        .btn-clear { background: #ef4444; color: white; }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2 style="margin:0; font-size: 1.1rem;">لوحة مفاتيح الإشارة</h2>
+        <a href="index.html" class="close-btn">×</a>
+    </div>
+
+    <div class="display-area" id="screen">
+        <span id="textResult"></span>
+    </div>
+
+    <div class="keyboard-grid" id="kbGrid">
+        </div>
+
+    <div class="controls">
+        <button class="btn btn-space" onclick="tap(' ')">مسافة (كلمة جديدة)</button>
+        <button class="btn btn-clear" onclick="clearAll()">مسح الكل</button>
+    </div>
+
+    <script>
+        // مصفوفة البيانات بالأسماء الدقيقة من الصورة
+        const alphabet = [
+            { char: "أ", file: "Alphabets_01_Alif.mp4" },
+            { char: "ب", file: "Alphabets_02_Baa.mp4" },
+            { char: "ت", file: "Alphabets_03_Taa.mp4" },
+            { char: "ث", file: "Alphabets_04_Saa.mp4" },
+            { char: "ج", file: "Alphabets_05_Jeem.mp4" },
+            { char: "خ", file: "Alphabets_07_Khaa.mp4" },
+            { char: "د", file: "Alphabets_08_Daal.mp4" },
+            { char: "ذ", file: "Alphabets_09_Zaal.mp4" },
+            { char: "ر", file: "Alphabets_10_Raa.mp4" },
+            { char: "ز", file: "Alphabets_11_Zaai.mp4" },
+            { char: "س", file: "Alphabets_12_Seen.mp4" },
+            { char: "ش", file: "Alphabets_13_Sheen.mp4" },
+            { char: "ص", file: "Alphabets_14_Saad.mp4" },
+            { char: "ض", file: "Alphabets_15_Daad.mp4" },
+            { char: "ط", file: "Alphabets_16_Tua.mp4" },
+            { char: "ع", file: "Alphabets_18_Aeen.mp4" },
+            { char: "ف", file: "Alphabets_20_Faa.mp4" },
+            { char: "ق", file: "Alphabets_21_Qaaf.mp4" },
+            { char: "ك", file: "Alphabets_22_Kaaf.mp4" },
+            { char: "ل", file: "Alphabets_23_Laam.mp4" },
+            { char: "م", file: "Alphabets_24_Meem.mp4" },
+            { char: "ن", file: "Alphabets_25_Noon.mp4" },
+            { char: "هـ", file: "Alphabets_26_Haa.mp4" },
+            { char: "و", file: "Alphabets_27_Wow.mp4" },
+            { char: "ي", file: "Alphabets_28_Yaa.mp4" },
+            { char: "ة", file: "Alphabets_29_Taa.mp4" },
+            { char: "ء", file: "Alphabets_30_Hamza_Yaa.mp4" },
+            { char: "ئ", file: "Alphabets_31_Hamza_Nabira.mp4" },
+            { char: "ؤ", file: "Alphabets_34_Hamza_Wow.mp4" },
+            { char: "ال", file: "Alphabets_35_Al.mp4" },
+            { char: "لا", file: "Alphabets_36_Laa.mp4" }
+        ];
+
+        const grid = document.getElementById('kbGrid');
+        const textDisplay = document.getElementById('textResult');
+        let resultText = "";
+
+        // توليد الأزرار برمجياً
+        alphabet.forEach((item, index) => {
+            const btn = document.createElement('div');
+            btn.className = 'key-btn';
+            btn.id = `btn-${index}`;
+            btn.innerHTML = `
+                <video id="vid-${index}" muted loop playsinline preload="metadata">
+                    <source src="video/${item.file}" type="video/mp4">
+                    متصفحك لا يدعم الفيديو
+                </video>
+                <div class="play-icon" id="icon-${index}">▶</div>
+                <span>${item.char}</span>
+            `;
+
+            btn.onclick = () => tap(index, item.char);
+            grid.appendChild(btn);
+        });
+
+        function tap(index, char) {
+            resultText += char;
+            textDisplay.innerText = resultText;
+            if (navigator.vibrate) navigator.vibrate(40);
+
+            const vid = document.getElementById(`vid-${index}`);
+            const icon = document.getElementById(`icon-${index}`);
+
+            // إيقاف أي فيديو آخر شغال
+            const allVideos = document.querySelectorAll('video');
+            allVideos.forEach(v => {
+                if (v.id !== `vid-${index}`) {
+                    v.pause();
+                    const otherIcon = document.getElementById(v.id.replace('vid-', 'icon-'));
+                    if (otherIcon) otherIcon.style.display = 'block';
+                }
+            });
+
+            // تشغيل/إيقاف الفيديو الحالي
+            if (vid.paused) {
+                // محاولة التشغيل مع معالجة الأخطاء
+                vid.play().then(() => {
+                    icon.style.display = 'none';
+                }).catch(err => {
+                    console.error("فشل تشغيل الفيديو:", err);
+                    alert("عذراً، حدث خطأ في تشغيل هذا الفيديو.");
+                });
+            } else {
+                vid.pause();
+                icon.style.display = 'block';
+            }
+        }
+
+        function clearAll() {
+            resultText = "";
+            textDisplay.innerText = "";
+            const allVideos = document.querySelectorAll('video');
+            allVideos.forEach(v => v.pause());
+            const allIcons = document.querySelectorAll('.play-icon');
+            allIcons.forEach(i => i.style.display = 'block');
+        }
+    </script>
+</body>
+</html>
